@@ -81,7 +81,7 @@ https://github.com/user-attachments/assets/f5db33ec-7471-4d4a-a85b-79c9962ab4ef
 ### 1. 环境准备
 
 安装前请确认满足以下条件：
-- **DSH 兼容性**：安装包在真实 Web 回放会话中验证从 `0.2.0-rc.1` 到 `0.2.3-alpha.4` 的 22 个 npm 精确版本。**唯一例外：不支持原版 `0.2.3-alpha.1`**，该版本在加载插件前就[启动失败](https://github.com/deepseek-ai/deepseek-harness/discussions/14062)，请升级到 `0.2.3-alpha.2` 或更新版本。Web 矩阵使用 Node.js 24.22.3，不代表原生 Desktop 已验收。
+- **DSH 兼容性**：安装包在真实 Web 回放会话中验证从 `0.2.0-rc.1` 到 `0.3.0-rc.2` 的 25 个 npm 精确版本。**唯一例外：不支持原版 `0.2.3-alpha.1`**，该版本在加载插件前就[启动失败](https://github.com/deepseek-ai/deepseek-harness/discussions/14062)，请升级到 `0.2.3-alpha.2` 或更新版本。Web 矩阵使用 Node.js 24.22.3，不代表原生 Desktop 已验收。
 - **pnpm 处于 PATH 中**：`dsh plugin` 底层依赖 pnpm。如尚未安装，请执行 `corepack enable` 或 `npm i -g pnpm`，之后**重新打开终端**，确认 `pnpm -v` 可正常输出。
 
 ### 2. 一键安装与激活
@@ -303,7 +303,7 @@ Windows CI 校验检出后的 `SKILL.md` 文档头和示例，并执行 `npm pac
 
 CI 与发布任务通过 `scripts/prepare-published-host.mjs` 从 npm 安装精确的 `0.2.2-rc.5` 和 `0.2.2-alpha.2`，在独立 Web 配置中验收插件安装包。设置 `DSH_HOST_LAYOUT=registry` 和精确的 `DSH_HOST_VERSION`，并使用脚本返回的 `DSH_ROOT`、`DSH_BIN`。脚本根据宿主发布清单固定 Cordis 依赖版本。图片集合、计算字段和 Linux 地图验收使用官方本地回放。源码宿主继续固定到官方标签，第三方侧栏接入在 `0.2.1-rc.3` 上验收。
 
-CI 用正式打包后的插件在 `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 上验收提示词组装和真实 Web 会话，使用 Node.js `24.22.3`。[精确版本矩阵](scripts/compat-host-versions.json) 对从 0.2.0-rc.1 到 0.2.3-alpha.4 的 23 个 npm 已发布版本逐个安装同一份包、验证真实 Web 会话里的表格与时间表，并确认一次按钮动作只回传一次。整个矩阵和既有深度检查通过后，发版流程发布的就是这份包。Web 验收不等同于原生 Desktop 或移动设备实机验收。
+CI 用正式打包后的插件在 `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 上验收提示词组装和真实 Web 会话，使用 Node.js `24.22.3`。[精确版本矩阵](scripts/compat-host-versions.json) 对从 0.2.0-rc.1 到 0.3.0-rc.2 的 25 个受支持 npm 版本逐个安装同一份包、验证真实 Web 会话里的表格与时间表，并确认一次按钮动作只回传一次。整个矩阵和既有深度检查通过后，发版流程发布的就是这份包。Web 验收不等同于原生 Desktop 或移动设备实机验收。
 
 - **视觉回归 E2E（无需模型 API Key）**：
   ```sh
@@ -340,6 +340,8 @@ CI 用正式打包后的插件在 `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 上验收�
 规则强度按 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) 区分：合法 JSON、当前字段规范及用户明确的语言与呈现要求属于 MUST；`full` 对比较、趋势、流程依赖和交互使用合适 UI 属于 SHOULD，可因场景合理取舍；card 容器属于 MAY。`full` 不按要点条数或回答长度触发，没有组件数量配额；普通解释和短清单默认正文。档位调整提示倾向，不保证固定触发率。
 
 正文内联内容用围栏，工具结果区域的独立 UI 用 `render_ui`，持续更新的会话面板用 `panel:true`。围栏和工具都支持交互状态保存，按呈现位置选择。`card` 是可选容器，不默认套卡片不等于不用 GenUI。
+
+长表格只在单元格中保留短语，把解释写进正文。可按独立主题拆成多份分别校验，相互引用的控件和提交按钮留在同一份内。`validate_dsh_ui` 的 `spec` 接受 JSON 文本或对象。若外层工具参数的 JSON 损坏，提供方可能在调用工具前就报 `MALFORMED_RESPONSE` 并中止回合。此时可缩小单次请求后重试。
 
 Skill 是否可用按当前 Agent 的工具视图判断，支持预设提供的工具，不要求存在全局 `skill`。可见工具必须符合 Skill 加载接口，且 `genui` 允许模型调用。技能已包含当前字段时，不再注入组件参考；旧技能只在 `genui:reference` 中补充缺失或变化的字段说明，追加用户偏好不会触发整份参考。用户技能文件保持原样，当前系统字段优先于加载到的旧字段。
 
@@ -393,7 +395,7 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 <details>
 <summary><strong>Q: 渲染 dsh-ui 时界面出现白屏？</strong></summary>
 
-当前版本要求 DSH `^0.2.0-rc.1 <0.2.3-alpha.1 || ^0.2.1-alpha.1 <0.2.3-alpha.1 || ^0.2.2-alpha.2 <0.2.3-alpha.1 || ^0.2.3-alpha.2`。如运行在较老版本的 DSH 上可能存在 React 上下文兼容问题，请升级 DSH 宿主。
+当前版本要求 DSH `^0.2.0-rc.1 <0.2.3-alpha.1 || ^0.2.1-alpha.1 <0.2.3-alpha.1 || ^0.2.2-alpha.2 <0.2.3-alpha.1 || ^0.2.3-alpha.2 || ^0.3.0-alpha.1 <0.4.0-0`。如运行在较老版本的 DSH 上可能存在 React 上下文兼容问题，请升级 DSH 宿主。
 </details>
 
 ---
@@ -411,6 +413,7 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ## 🔗 链接与致谢
 
+- [🎨 一起来美化 dsh-genui！征集组件设计、样式灵感和 PR](https://github.com/omdsh-dev/dsh-genui/discussions/510)
 - [Linux.do 社区讨论](https://linux.do)
 - 欢迎访问 [在线产品站](https://omdsh-dev.github.io/dsh-genui/) 体验更多特性
 

@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+## [0.18.2]
+
+### 使用指导
+
+- 完整提示中明确了何时优先使用 GenUI 表格，并保留用户对 Markdown 或纯文字的偏好。感谢 @58fly 和 @leil894-collab（#454）。
+- 在工具说明和使用指南中补充长表格的拆分方法，提醒将相关输入、计算与提交控件保留在一起。感谢 @treetop-of-autumn（#482）。
+
+### 修复
+
+- 围栏根对象后拼接了其他组件时，单独提示如何把组件放入同一份 `items`，保留可复制的原始输出。感谢 @AH-NAN（#488）。
+- 长会话中识别代码块语言时跳过高亮正文，复用本轮扫描结果，合并同一帧内的侧聊更新。感谢 @wang-kaopu（#494，跟进 #489）。
+- Mermaid 预览按滚动距离缩放，降低触控板轻滑和惯性滚动时的缩放幅度。感谢 @ZSQBFan（#496）。
+- 开启 `table.wrap` 后保留数值和 ISO 日期的完整显示、数值右对齐及手动换行。感谢 @kapibalawang-max（#497）。
+- dsh-go 正文中的单选可直接发送回复。多选和分组选择由原生面板处理，不能直接显示的组件按项提示，不再让整张卡片失效。感谢 @SkySabre（#499）。
+
+### 开发与测试
+
+- 修复 `check:host-api` 在 DSH 0.2.3-alpha.3、alpha.4 和 0.3 上安装不存在的独立执行器的问题。查询版本列表失败时保留原始错误。此改动仅解决安装阶段的问题，0.3 的单元测试环境仍需适配。感谢 @Chsw-CC（#512）。
+
+## [0.18.1]
+
+### 兼容性与修复
+
+- 支持 DSH 0.3.0，修复升级后安装被拒、已安装插件被停用的问题。保留原有 0.2 系列兼容范围。Web 回放矩阵新增 `0.3.0-alpha.1`、`0.3.0-rc.1` 和 `0.3.0-rc.2`（#500、#502、#503、#505）。
+- 修复 DSH 拆分会话存储后 dsh-go 原生面板误报版本过低的问题。新宿主通过 `dsh-session-store` 保存和恢复选择，旧宿主沿用 `dsh-session`。
+- 修复 `steps` 省略 `current` 时整列步骤被标为已完成的问题（#493）。
+
+感谢 [@Altairpaca](https://github.com/Altairpaca) 的跨版本适配 [#501](https://github.com/omdsh-dev/dsh-genui/pull/501)、[@HelloQingTao](https://github.com/HelloQingTao) 的版本声明与补丁提案 [#504](https://github.com/omdsh-dev/dsh-genui/pull/504)、[@abworks-dev](https://github.com/abworks-dev) 的会话和客户端迁移验证 [#498](https://github.com/omdsh-dev/dsh-genui/pull/498)、[@xguyue](https://github.com/xguyue) 的兼容性分析 [#506](https://github.com/omdsh-dev/dsh-genui/pull/506)，以及 @ana0643 对会话记录接口迁移的定位和 @Turroise 的独立复测。
+
 ## [0.18.0]
 
 ### 新增
