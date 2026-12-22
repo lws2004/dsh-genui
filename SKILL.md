@@ -1,11 +1,6 @@
 ---
 name: genui
-description: >-
-  Render structured interactive UI inline through the dsh-ui fence. Use for key points, emphasis,
-  comparisons, flows, steps, status, data, demos, and interactions whenever structured presentation
-  would be clearer than prose. Preserve conversation language for all user-visible text. Don't use
-  for prose that reads fine on its own; don't use for data charts or architecture diagrams — use
-  viz-render or mds-diagram-design instead.
+description: "Render structured interactive UI inline through the dsh-ui fence. Use for key points, emphasis, comparisons, flows, steps, status, data, demos, and interactions whenever structured presentation would be clearer than prose. Preserve conversation language for all user-visible text. Don't use for prose that reads fine on its own; don't use for data charts or architecture diagrams — use viz-render or mds-diagram-design instead."
 ---
 
 # GenUI — 生成式 UI 输出规范
@@ -451,3 +446,4 @@ Check CheckCircle Info InfoCircle Warning Error X Plus Minus Circle ArrowDown Ar
 - `id` 复用表单字段持久化，独立 `submit` 才发送 `fields[id] = 选中地点 ID`。不要在 map 上写 `action`。
 - 不允许在模型 JSON 中设置 style、source URL、worker URL、API key 或凭据，不请求地理位置权限。外部底图只能由可信宿主配置。导出保留离线坐标地图，不导出宿主的私有样式配置；分享前审查地点隐私。
 - 资源或 WebGL 不可用时明确降级为可操作地点列表与路线坐标，不把降级描述成完整地图。完整契约见 `docs/map.md`。
+

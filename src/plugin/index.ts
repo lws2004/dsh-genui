@@ -205,7 +205,17 @@ const BUNDLED_SKILL_INVOCATION = { modelInvocable: true, userInvocable: true } a
  */
 function frontmatterField(front: string, key: string): string | undefined {
   const line = new RegExp('^\\s*' + key + '\\s*:\\s*(.+?)\\s*$', 'mu').exec(front)
-  return line?.[1]?.replace(/^['"]|['"]$/gu, '')
+  if (line === null) return undefined
+  const value = (line[1] ?? '').replace(/^['"]|['"]$/gu, '')
+  if (value !== '>' && value !== '|' && value !== '>-' && value !== '|-') return value
+  const rows = front.slice(line.index + line[0].length).split('\n')
+  const folded: string[] = []
+  for (const row of rows) {
+    if (row.trim() === '') continue
+    if (!/^\s+/.test(row)) break
+    folded.push(row.trim())
+  }
+  return folded.join(' ').replace(/\s+/gu, ' ').trim()
 }
 
 /** 获取随插件发布的 GenUI Skill 路径。 */
