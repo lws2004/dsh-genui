@@ -2129,6 +2129,11 @@ export function installDomFenceRenderer(
         if (!(node instanceof Element)
           || ![...externalRoots].some(root => node.contains(root))) continue
         markOwnedSubtree(node)
+        // A moved projection can land under a new wrapper whose
+        // `data-streaming` marker the old ancestor binding never watched.
+        for (const root of externalRoots) {
+          if (root.isConnected) observeStreamingAncestors(root)
+        }
         found = true
       }
       for (const node of record.addedNodes) {
@@ -2238,6 +2243,16 @@ export function installDomFenceRenderer(
   const initial = findFenceCandidates(chatRoot())
   documentFences = new Map(initial.map(candidate => [candidate, 0]))
   for (let index = initial.length - 1; index >= 0; index -= 1) enqueueCandidate(initial[index])
+  // 初始外部扫描：安装前就挂在 body 下的投影/围栏没有 childList 记录，
+  // 与 handleOutsideMutations 同一判据补扫 body 直接子节点，否则只能等 15s 维护兜底。
+  for (const node of Array.from(document.body?.children ?? [])) {
+    if (!(node instanceof Element)) continue
+    if (observedRoots.some(root => root === node || (root instanceof Element && node.contains(root)))) continue
+    if (node.closest(IGNORED_MUTATION_SCOPE) !== null) continue
+    if (!containsFenceText(node) || !looksLikeBareFence(node)) continue
+    observeExternalScope(node)
+    markDirty(node, true)
+  }
   sweep()
 
   return () => {

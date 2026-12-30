@@ -2140,8 +2140,7 @@ describe('incremental discovery (scan budget, dedupe, source rescan)', () => {
       ? stockCodeBlock(VALID_SPEC, 'dsh-ui')
       : document.createElement('span')
     if (kind === 'tag-text') pending.textContent = `<dsh-ui>${VALID_SPEC}</dsh-ui>`
-    // Startup discovery prioritizes the tail, leaving the first candidate
-    // queued after the first takeover uses the cooperative frame budget.
+    // 首轮接管消耗预算，第二个候选让位到下一帧
     const first = kind === 'surface'
       ? stockCodeBlock(VALID_SPEC, 'dsh-ui')
       : document.createElement('span')
@@ -2151,7 +2150,8 @@ describe('incremental discovery (scan budget, dedupe, source rescan)', () => {
     const fakeRoot = { render: vi.fn(), unmount: vi.fn() }
     setDomRootFactory(() => fakeRoot as unknown as ReturnType<typeof createRoot>)
     let fakeNow = 0
-    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => (fakeNow += 5))
+    // SWEEP_BUDGET_MS=8；每次 now 推进 4ms，使两次接管分属不同预算帧
+    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => (fakeNow += 2))
     let dispose: (() => void) | undefined
     try {
       dispose = installDomFenceRenderer(makeModernCtx('queued-session'), () => {})
@@ -2171,7 +2171,6 @@ describe('incremental discovery (scan budget, dedupe, source rescan)', () => {
       expect(pending.style.display).toBe('')
       expect(pending.hasAttribute('data-genui-rendered')).toBe(false)
       expect(row.querySelectorAll('.genui-dom-fence')).toHaveLength(1)
-      // A valid fence renders while the assistant is still streaming.
       expect(row.hasAttribute('data-streaming')).toBe(true)
       expect(first.style.display).toBe('none')
     } finally {

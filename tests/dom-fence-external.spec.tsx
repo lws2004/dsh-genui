@@ -86,7 +86,10 @@ it('observes streaming completion above an initially mounted projection wrapper'
   section.append(f.fixture)
   try {
     f.code.textContent = '{"items":[{"type":"text","content":'
-    await waitFor(() => expect(f.fixture.querySelector('[data-genui-skeleton]')).not.toBeNull())
+    // 流式不完整期间保留上一次完整渲染，不回退骨架屏也不恢复代码块（9cf5ce8 契约）
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(f.fixture.querySelector('.genui-dom-fence')?.textContent).toContain('original')
+    expect(f.block.style.display).toBe('none')
     section.removeAttribute('data-streaming')
     await waitFor(() => expect(f.fixture.querySelector('[role=alert]')).not.toBeNull())
     expect(f.block.style.display).not.toBe('none')
